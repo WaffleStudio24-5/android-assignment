@@ -5,6 +5,8 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
 import com.mca.androidseminar2026.data.local.CombinationDao
 import com.mca.androidseminar2026.data.local.CombinationDatabase
+import com.mca.androidseminar2026.data.local.RecommendationDao
+import com.mca.androidseminar2026.data.local.RecommendationDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -35,4 +37,16 @@ object StorageModule {
     @Provides
     @Singleton
     fun provideBudgetDataStore(@ApplicationContext context: Context) = context.budgetDataStore
+
+    /** 추천 조합 캐시 DB를 엽니다. */
+    @Provides
+    @Singleton
+    fun provideRecommendationDatabase(@ApplicationContext context: Context): RecommendationDatabase =
+        Room.databaseBuilder(context, RecommendationDatabase::class.java, "recommendations.db")
+            .build()
+
+    /** 추천 조합 캐시 DAO를 주입합니다. */
+    @Provides
+    fun provideRecommendationDao(database: RecommendationDatabase): RecommendationDao =
+        database.recommendationDao()
 }
