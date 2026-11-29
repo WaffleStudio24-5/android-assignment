@@ -1,7 +1,7 @@
 package com.mca.androidseminar2026.di
 
-import com.mca.androidseminar2026.data.remote.FakeRecommendationRemoteDataSource
 import com.mca.androidseminar2026.data.remote.RecommendationRemoteDataSource
+import com.mca.androidseminar2026.data.remote.RetrofitRecommendationRemoteDataSource
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -16,7 +16,6 @@ abstract class RecommendationDataSourceModule {
     @Binds
     @Singleton
     abstract fun bindRecommendationRemoteDataSource(
-        // 실제 통신 확인 시 RetrofitRecommendationRemoteDataSource로 바꾸세요.
-        implementation: FakeRecommendationRemoteDataSource,
+        implementation: RetrofitRecommendationRemoteDataSource,
     ): RecommendationRemoteDataSource
 }

@@ -9,6 +9,30 @@ class RetrofitRecommendationRemoteDataSource @Inject constructor(
 ) : RecommendationRemoteDataSource {
     /** TODO: 응답 전체를 검증하고 메뉴별 수량 맵으로 변환하세요. */
     override suspend fun getRecommendations(): List<RecommendedCombination> {
-        TODO("API 호출과 응답 변환을 구현하세요.")
+        val response = api.getRecommendations()
+        if (!response.isSuccessful) {
+            throw IllegalStateException("HTTP Error Code: ${response.code()}")
+        }
+        val body = response.body() ?: throw IllegalStateException("Response body is null")
+
+        return body.map { dto ->
+            if (dto == null || dto.id == null || dto.name.isNullOrBlank() || dto.description.isNullOrBlank() || dto.items == null) {
+                throw IllegalArgumentException("Invalid recommendation DTO structure")
+            }
+            val quantities = mutableMapOf<Int, Int>()
+            dto.items.forEach { itemDto ->
+                if (itemDto == null || itemDto.menuId == null || itemDto.quantity == null || itemDto.quantity <= 0) {
+                    throw IllegalArgumentException("Invalid recommendation item DTO structure")
+                }
+                quantities[itemDto.menuId] = itemDto.quantity
+            }
+
+            RecommendedCombination(
+                id = dto.id,
+                name = dto.name,
+                description = dto.description,
+                quantities = quantities
+            )
+        }
     }
 }
