@@ -1,5 +1,6 @@
 package com.mca.androidseminar2026.di
 
+import android.util.Log
 import com.mca.androidseminar2026.data.remote.RecommendationApi
 import dagger.Module
 import dagger.Provides
@@ -21,9 +22,23 @@ object NetworkModule {
     @Singleton
     fun provideOkHttpClient(): OkHttpClient = OkHttpClient.Builder()
         .addInterceptor { chain ->
-            // TODO: 요청 메서드·URL, 응답 코드·소요 시간(ms), 연결 실패 원인을 Logcat에 기록하세요.
-            // 실패 예외는 다시 전달하고 아래 헤더 추가 동작은 유지하세요. 본문을 읽을 필요는 없습니다.
-            chain.proceed(chain.request().newBuilder().header("X-Client", "Android").build())
+            val request = chain.request().newBuilder()
+                .header("X-Client", "Android")
+                .build()
+
+            val startTime = System.currentTimeMillis()
+            Log.d("NetworkLog", "--> ${request.method} ${request.url}")
+
+            try {
+                val response = chain.proceed(request)
+                val duration = System.currentTimeMillis() - startTime
+                Log.d("NetworkLog", "<-- ${response.code} ${request.url} (${duration}ms)")
+                response
+            } catch (e: Exception) {
+                val duration = System.currentTimeMillis() - startTime
+                Log.e("NetworkLog", "<-- FAILED: ${request.url} (${duration}ms) : ${e.message}", e)
+                throw e
+            }
         }
         .callTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
         .build()
